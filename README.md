@@ -30,6 +30,7 @@ Schlanke, praxisgetestete **Tasmota-Skripte für ESP8266 (1M Flash)** — optimi
 
 * **Tasmota Scripter & SML-Basis:** [gemu2015/Sonoff-Tasmota](https://github.com/gemu2015/Sonoff-Tasmota)
 * **Tasmota-Images & Vorlage Shelly-Emu:** [ottelo9/tasmota-sml-images](https://github.com/ottelo9/tasmota-sml-images) & [ottelo9/tasmota-sml-script](https://github.com/ottelo9/tasmota-sml-script)
+* **CT002-Protokoll-Referenz:** [tomquist/AstraMeter](https://github.com/tomquist/AstraMeter)
 * **KI-Unterstützung bei Entwicklung, Analyse & Optimierung:**
   * `ir-lesekopf/shelly-pro3em-emu`: **Gemini 4 Neon**
   * `ir-lesekopf/marstek-ct002-emu`: **GPT-6.1 Sol**
