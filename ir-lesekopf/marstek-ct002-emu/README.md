@@ -11,8 +11,19 @@ Schlanker **Marstek CT002 Smart-Meter-Emulator** als Tasmota-Skript für **ESP82
 
 * Passendes Tasmota-ESP8266-1M-Image mit **Scripter**, **SML** und **CT002/UDP-Unterstützung**:  
   **[tasmota1m_ct002_ottelo_tas.bin.gz](https://github.com/ottelo9/tasmota-sml-images/blob/main/ota_firmware/ESP8266/tasmota1m_ct002_ottelo_tas.bin.gz)**
-* **Einmalige Anmeldung erforderlich:** Vor der ersten Nutzung muss der Emulator einmalig angemeldet/gekoppelt werden — im Image gibt es dafür einen **Extra-Button** in der Weboberfläche. Alle Details zum Ablauf findest du in der **[CT002-Diskussion (#79)](https://github.com/ottelo9/tasmota-sml-script/discussions/79)**.
 * Kompatibel mit **Marstek**-Speichersystemen, die das CT002-Protokoll unterstützen (z. B. Venus, Jupiter, B2500).
+
+### Einmalige Registrierung im Marstek-Konto
+Da der ESP8266 kein Bluetooth für die Einrichtung über die Marstek-App besitzt, erfolgt die einmalige Registrierung direkt über das Tasmota-Image:
+
+1. **Image flashen & Skript aktivieren** (`ct002_emu_v1.3b.tas` einfügen, `>M 1` ggf. an den eigenen Zähler anpassen, speichern und neu starten).
+2. In der Tasmota-Weboberfläche unter **Tools** auf den Button **„Marstek CT002“** klicken.
+3. Dort einmalig mit **Benutzername und Passwort der Marstek-App** anmelden, um den virtuellen CT002 im eigenen Marstek-Konto zu registrieren.
+4. Danach in der **Marstek-App** beim Speicher in den CT-Einstellungen den registrierten **CT002** als Smart Meter auswählen.
+
+> **Hinweis:** Aufgrund der fehlenden Marstek-Seriennummer werden in der **CT002-Übersicht** der Marstek-App keine Live-Daten angezeigt — das ist normal. Nach erfolgreicher Registrierung lässt sich der CT002 trotzdem ganz regulär in der Marstek-App beim Speicher unter **CT** auswählen und regelt dann lokal.
+
+Weitere Hinweise und Praxiserfahrungen findest du in der **[CT002-Diskussion (#79)](https://github.com/ottelo9/tasmota-sml-script/discussions/79)**.
 
 ---
 
@@ -42,4 +53,4 @@ Zähler-Definitionen für andere Modelle findest du in der offiziellen **[Tasmot
 
 * **CT002-Protokoll-Referenz / Inspiration:** [tomquist/AstraMeter](https://github.com/tomquist/AstraMeter)
 * **Umsetzung, Analyse & Optimierung:** mit Unterstützung von **GPT-6.1 Sol**
-* **Tasmota-Images & SML-Scripter:** [ottelo9/tasmota-sml-images](https://github.com/ottelo9/tasmota-sml-images) & [gemu2015/Sonoff-Tasmota](https://github.com/gemu2015/Sonoff-Tasmota)(https://github.com/gemu2015/Sonoff-Tasmota)
+* **Tasmota-Images & SML-Scripter:** [ottelo9/tasmota-sml-images](https://github.com/ottelo9/tasmota-sml-images) & [gemu2015/Sonoff-Tasmota](https://github.com/gemu2015/Sonoff-Tasmota)
