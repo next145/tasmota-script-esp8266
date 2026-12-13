@@ -1,6 +1,6 @@
 # Marstek CT002 Emulator (`V1.3b`)
 
-Eigenentwickelter **Marstek CT002 Smart-Meter-Emulator** als Tasmota-Skript für **ESP8266-1M** IR-Leseköpfe (getestet auf **Hichi V1** am **Holley DTZ541**).
+Schlanker **Marstek CT002 Smart-Meter-Emulator** als Tasmota-Skript für **ESP8266-1M** IR-Leseköpfe (getestet auf **Hichi V1** am **Holley DTZ541**).
 
 * **Datei:** [`ct002_emu_v1.3b.tas`](ct002_emu_v1.3b.tas)
 * **Diskussion / Erfahrungen & Einrichtung:** [ottelo9/tasmota-sml-script – Discussion #79](https://github.com/ottelo9/tasmota-sml-script/discussions/79)
@@ -40,5 +40,6 @@ Zähler-Definitionen für andere Modelle findest du in der offiziellen **[Tasmot
 
 ## Credits
 
-* **Eigenentwicklung (inkl. Ur-Image), Analyse, Optimierung & Tests:** mit Unterstützung von **GPT-6.1 Sol**
-* **Tasmota-Images & SML-Scripter:** [ottelo9/tasmota-sml-images](https://github.com/ottelo9/tasmota-sml-images) & [gemu2015/Sonoff-Tasmota](https://github.com/gemu2015/Sonoff-Tasmota)
+* **CT002-Protokoll-Referenz / Inspiration:** [tomquist/AstraMeter](https://github.com/tomquist/AstraMeter)
+* **Umsetzung, Analyse & Optimierung:** mit Unterstützung von **GPT-6.1 Sol**
+* **Tasmota-Images & SML-Scripter:** [ottelo9/tasmota-sml-images](https://github.com/ottelo9/tasmota-sml-images) & [gemu2015/Sonoff-Tasmota](https://github.com/gemu2015/Sonoff-Tasmota)(https://github.com/gemu2015/Sonoff-Tasmota)
