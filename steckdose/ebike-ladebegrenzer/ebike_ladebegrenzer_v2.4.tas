@@ -1,0 +1,252 @@
+>D
+; v2.4
+; Intelligente E-Bike-Ladebegrenzung nach dem relativen Peak-Verfahren
+; Start ausschliesslich manuell ueber den Hardware-Taster (Button1)
+; Sofortiger Werte-Reset bei Tastendruck fuer neuen Akku
+;
+; Einmalig in der Tasmota-Konsole ausfuehren:
+; PowerOnState 0
+; SetOption73 1
+;
+; === PARAMETER (Hier anpassen) ===
+cut_factor=0.92
+wh_lim=0.50
+idle_sec=180
+;
+; === FEINTUNING ===
+start_w=15
+low_w=4
+peak_start=0.005
+arm_wh=0.02
+confirm=30
+low_conf=20
+boot=15
+;
+; === INTERNE VARIABLEN ===
+p_raw=0
+p=0
+M:p_f=0 15
+wh=0
+p:aktiv=0
+allow=0
+bootcnt=0
+rstop=0
+idle_cnt=0
+i=0
+p_max=0
+p_lim=0
+timer=0
+low_timer=0
+wh_start=0
+wh_load=0
+wh_disp=0
+btn=""
+st="Boot..."
+
+>E
+; Hardware-Taster auswerten (erfordert SetOption73 1)
+btn=""
+btn=Button1#Action
+if btn=="SINGLE" {
+btn=""
+if (pwr[1]==0) {
+if (bootcnt>boot) {
+=#reset
+allow=1
+st="Start: Taster"
+=>Power1 1
+}
+} else {
+st="Stop: Taster"
+=#stop
+}
+}
+btn=""
+
+; Jedes Einschalten ohne Taster-Freigabe sofort blockieren
+if (allow==0) {
+if (pwr[1]==1) {
+=>Power1 0
+}
+}
+
+>S
+; Rohleistung lesen (0 erzwingen, wenn Relais aus) und 15s mitteln
+p_raw=enrg[7]
+if (pwr[1]==0) {
+p_raw=0
+}
+p_f=p_raw
+p=p_f
+wh=enrg[0]
+
+; Erster Tick nach Boot oder Script-Neustart
+if (bootcnt==0) {
+if (aktiv==1) {
+rstop=1
+st="Stop: Reboot"
+=#stop
+} else {
+st="Boot..."
+}
+}
+
+; Bootzaehler
+if (bootcnt<=boot) {
+bootcnt+=1
+if (bootcnt>boot) {
+if (allow==0) {
+if (rstop==0) {
+st="Warte auf Taster"
+}
+}
+}
+}
+
+; Sicherheit: Ohne Taster-Freigabe bleibt Relais garantiert AUS
+if (allow==0) {
+if (pwr[1]==1) {
+=>Power1 0
+}
+break
+}
+
+; Bootverzoegerung abwarten
+if (bootcnt<=boot) {
+break
+}
+
+; Manuelles Ausschalten (z.B. per Web-UI/MQTT) sofort erkennen & wieder sperren
+if (pwr[1]==0) {
+allow=0
+idle_cnt=0
+if (aktiv==1) {
+aktiv=0
+timer=0
+low_timer=0
+for i 1 15 1
+p_f[i]=0
+next
+p=0
+svars
+}
+st="Stop: Manuell"
+break
+}
+
+; === WARTE AUF LADEBEGINN NACH TASTERDRUCK ===
+if (aktiv==0) {
+if (p_raw>=start_w) {
+if (p>=start_w) {
+aktiv=1
+idle_cnt=0
+wh_start=wh
+st="Laden (Anlauf)"
+svars
+break
+}
+}
+idle_cnt+=1
+if (idle_cnt>=idle_sec) {
+st="Stop: Kein Strom"
+=#stop
+}
+break
+}
+
+; === LADEN AKTIV ===
+if (wh<wh_start) {
+wh_start=wh
+}
+
+wh_load=wh-wh_start
+wh_disp=wh_load*1000
+
+; Peak-Erfassung ab peak_start, danach offenes Ende
+if (wh_load>peak_start) {
+if (p>p_max) {
+p_max=p
+}
+if (wh_load<arm_wh) {
+st="Laden (Peak)"
+}
+}
+
+p_lim=p_max*cut_factor
+
+; 1. Wh-Sicherheitslimit
+if (wh_load>=wh_lim) {
+st="Stop: Wh-Limit"
+=#stop
+break
+}
+
+; 2. Ladeende / Standby-Abfall
+if (p<low_w) {
+low_timer+=1
+} else {
+low_timer=0
+}
+
+if (low_timer>=low_conf) {
+st="Stop: Ladeende"
+=#stop
+break
+}
+
+; 3. Relative Peak-Abschaltung
+if (wh_load>=arm_wh) {
+if (p_max>0) {
+st="Laden (Scharf)"
+if (p<=p_lim) {
+timer+=1
+} else {
+timer=0
+}
+}
+}
+
+if (timer>=confirm) {
+st="Stop: Peak"
+=#stop
+break
+}
+
+; === SUBROUTINE: Werte fuer neuen Ladevorgang zuruecksetzen ===
+#reset
+rstop=0
+idle_cnt=0
+wh_load=0
+wh_disp=0
+p_max=0
+p_lim=0
+timer=0
+low_timer=0
+for i 1 15 1
+p_f[i]=0
+next
+p=0
+
+; === SUBROUTINE: Abschalten, Sperren & Filter leeren ===
+#stop
+allow=0
+=>Power1 0
+timer=0
+low_timer=0
+idle_cnt=0
+for i 1 15 1
+p_f[i]=0
+next
+p=0
+if (aktiv==1) {
+aktiv=0
+svars
+}
+
+>W
+Status{m}%st%
+Leistung (15s Mittel){m}%2p% W
+Spitzenleistung{m}%2p_max% W
+Abschaltleistung{m}%2p_lim% W
+Geladen{m}%2wh_disp% Wh
+Nachlaufzeit{m}%0timer% / %0confirm% s
