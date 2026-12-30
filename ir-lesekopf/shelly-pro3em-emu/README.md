@@ -1,9 +1,9 @@
-# Shelly Pro 3EM Emulator (`v1.6`)
+# Shelly Pro 3EM Emulator (`v1.7`)
 
 Schlanker, abgespeckter **Shelly Pro 3EM Emulator** als Tasmota-Skript speziell für ressourcenarme **ESP8266-1M** IR-Leseköpfe (getestet auf **Hichi V1** am **Holley DTZ541** mit **Marstek**-Speicher).
 
-* **Datei:** [`shelly_emu_v1.6.tas`](shelly_emu_v1.6.tas)
-* **Skriptgröße:** ~2.100 / 4.096 Zeichen (~52 % Limit)
+* **Datei:** [`shelly_emu_v1.7.tas`](shelly_emu_v1.7.tas)
+* **Skriptgröße:** ~2.925 / 4.096 Zeichen (~71 % Limit)
 * **Flash-Schonung:** `0` persistente `p:`-Variablen, keine zyklischen Flash-Schreibvorgänge (`svars`)
 
 ---
@@ -19,13 +19,13 @@ Schlanker, abgespeckter **Shelly Pro 3EM Emulator** als Tasmota-Skript speziell 
 ## Funktionsumfang
 
 * **mDNS-Discovery:** Meldet sich als `shellypro3em-<mac>` (`_shelly._tcp` + `_http._tcp`).
-* **UDP-RPC (Port `1010`):** Beantwortet `EM.GetStatus` (vollständige 3-Phasen-Struktur, saldierte Leistung auf Phase A, `230 V`) und `Shelly.GetStatus` (sauber in **einem** UDP-Datagramm).
+* **UDP-RPC (Port `1010`) im 100-ms-Takt (`>F`):** Beantwortet `EM.GetStatus` (vollständige 3-Phasen-Struktur, saldierte Leistung auf Phase A mit Nachkommastelle, `230 V`, Scheinleistung stets `>= 0`) und `Shelly.GetStatus` (sauber in **einem** UDP-Datagramm) und spiegelt die Request-ID der Anfrage.
 * **HTTP-RPC (Port `80`):**
   * `http://<ip>/rpc/EM.GetStatus?id=0`
   * `http://<ip>/rpc/Shelly.GetStatus`
-* **Kein unnötiges Dauer-Feuern:** Läuft ressourcenschonend im 1-Hz-Takt (`>S`, kein `>F`-100-ms-Loop), antwortet nur auf echte Anfragen (kein blinder 1-s-Push) und ohne künstliche Dämpfung.
+* **Kein unnötiges Dauer-Feuern:** Antwortet ausschließlich auf echte Anfragen (kein blinder 1-s-Push, sofortiger `break` bei leerem UDP-Puffer) und ohne künstliche Dämpfung.
 * **Offline-tauglich (ohne NTP-Zwang):** Startet nach Stromausfall lokal, sobald WLAN (`wifis>0`), 15 s Uptime und erste Zählerdaten (`sml[2]>0`) vorliegen — auch ohne Internetverbindung.
-* **SML-Wächter (`smlv` + `t:sw`):** Prüft alle 10 s, ob aktuelle SML-Telegramme vom Zähler ankommen:
+* **SML-Wächter (`smlv` + `t:sw`):** Prüft sekündlich auf neue SML-Telegramme und schaltet nach **10 s** ohne Update auf Ausfall:
   * Bei Ausfall (`SML:0`, z. B. Lesekopf abgezogen/verrutscht): keine UDP-Antworten mehr (statt eingefrorener Leistungswerte) und `HTTP 503 Service Unavailable`.
   * Nach Wiederaufsetzen automatische Erholung innerhalb ~1–2 s (`SML:1`).
 * **Statuszeile im Web-UI (`>W`):** Zeigt Version, SML-Wächter (`SML:1`/`0`), UDP-Client-Status (`Off`/`Sync`, 30-s-Timeout) und Skriptgröße.
@@ -50,13 +50,14 @@ Zähler-Definitionen für andere Modelle findest du in der offiziellen **[Tasmot
 ## Bekannte Grenzen (bewusst schlank gehalten)
 
 * **1-Phasen-Summe:** Saldierte Gesamtleistung liegt auf Phase A (`b/c = 0`), Spannung fest `230 V`, Frequenz `50 Hz`, `pf = 1`.
-* **Feste Request-ID `0`**, **UDP-Port `1010`** (für Marstek B2500 ab v226 ggf. `udp(0 2220)` anpassen).
+* **UDP-Port `1010`** (für Marstek B2500 ab v226 ggf. `udp(0 2220)` anpassen).
 * Keine WebSockets, kein Modbus TCP, kein `Shelly.GetDeviceInfo` / `EM1.GetStatus`.
 
 ---
 
 ## Changelog
 
+* **`v1.7`** – UDP-Empfang in `>F` (100 ms) verschoben; SML-Wächter auf echte 10 s korrigiert; Leistungswerte mit Nachkommastelle (`s(1...)` / `0.0`); Scheinleistung (`a_aprt_power`/`total_aprt_power`) per `abs()` stets nicht-negativ; UDP-Request-ID wird gespiegelt
 * **`v1.6`** – Fester 10-s-Timer (`t:sw`) für den SML-Wächter, kompakte `>W`-Anzeige (`Off|Sync`), Nennspannung für die Veröffentlichung auf `230 V` vereinheitlicht
 * **`v1.5`** – SML-Wächter (`smlv[1]`/`smlv[0]`) inkl. HTTP `503` bei Ausfall und `smlok=0` als sicherer Startwert
 * **`v1.4`** – Client-Aktivitätsanzeige (30-s-Timer `t:ct` + zero-RAM `is(0 ...)`)

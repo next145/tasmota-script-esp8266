@@ -1,8 +1,8 @@
-# E-Bike-Akku-Ladebegrenzer (`v2.4`)
+# E-Bike-Akku-Ladebegrenzer (`v2.5`)
 
 Dieses Tasmota-Script schaltet ein E-Bike-Ladegerät ab, sobald dessen Leistung deutlich unter die vorher gemessene Spitzenleistung fällt (relatives Peak-Verfahren). Es ist für Tasmota-Steckdosen mit Relais und Leistungsmessung gedacht.
 
-* **Datei:** [`ebike_ladebegrenzer_v2.4.tas`](ebike_ladebegrenzer_v2.4.tas)
+* **Datei:** [`ebike_ladebegrenzer_v2.5.tas`](ebike_ladebegrenzer_v2.5.tas)
 
 ---
 
@@ -11,13 +11,16 @@ Dieses Tasmota-Script schaltet ein E-Bike-Ladegerät ab, sobald dessen Leistung 
 * **Inspiration / Hintergrund:** [„E-Bike-Akku: Warum er altert und wie du die Lebensdauer verdoppelst“ von Olaf (fahrradblog.de)](https://fahrradblog.de/wissen/e-bike-wissen/e-bike-akku-warum-er-altert-und-wie-du-die-lebensdauer-verdoppelst/)
 * **Hardware:** Tasmota-Messsteckdose (ESP8266) mit Relais und möglichst kalibrierter Leistungsmessung (`enrg[7]` = Leistung in W, `enrg[0]` = Gesamtenergie in kWh)
 * **Tasmota-Image:** ESP8266-1M-Image mit Script- und Energy-Unterstützung — getestet mit **[tasmota1m_energy_ottelo_tas.bin.gz](https://github.com/ottelo9/tasmota-sml-images/blob/main/ota_firmware/ESP8266/tasmota1m_energy_ottelo_tas.bin.gz)**
-* **Einmalig in der Tasmota-Konsole ausführen (Pflicht!):**
+* **Einmalig in der Tasmota-Konsole ausführen (Pflicht + empfohlene 8-h-Absicherung):**
   ```text
   PowerOnState 0
   SetOption73 1
+  PulseTime1 28900
   ```
   * `PowerOnState 0` sorgt dafür, dass das Relais nach einem Stromausfall sicher aus bleibt.
   * `SetOption73 1` entkoppelt den Hardware-Taster (`Button1`), damit das Script den Start ausschließlich per Tastendruck freigeben kann.
+  * `PulseTime1 28900` setzt eine skriptunabhängige Firmware-Notabschaltung nach **8 Stunden** (`28900 - 100 = 28800 s`).
+* **Hinweis beim Update von `v2.4`:** Nach dem Einfügen und Speichern des Skripts einmal neu starten (`Restart 1`), damit ein ggf. alter Filter-Akkumulator sicher zurückgesetzt ist.
 
 ---
 
@@ -31,7 +34,7 @@ Das Script kennt nicht den wirklichen Ladestand des Akkus. Es sieht nur, wie vie
 
 ---
 
-## So funktioniert es (`v2.4`)
+## So funktioniert es (`v2.5`)
 
 * **Start nur über Hardware-Taster (`Button1`):** Nach der Boot-Wartezeit (`boot=15` s) startet ein Ladevorgang ausschließlich per kurzem Tastendruck (`SINGLE`) am Gerät. Alle Werte werden sofort zurückgesetzt. Jedes Einschalten ohne Taster-Freigabe (z. B. per Web-UI, MQTT oder nach Stromausfall) wird blockiert.
 * **Ladebeginn & Mittelung:** Die Rohleistung wird über **15 Sekunden gleitend gemittelt** (`M:p_f=0 15`). Ein Ladevorgang wird erkannt, sobald Rohleistung und Mittelwert mindestens **`start_w=15` W** erreichen. Fließt nach Tasterdruck **`idle_sec=180` s** lang kein ausreichender Ladestrom, schaltet die Steckdose wieder ab.
@@ -77,6 +80,13 @@ Das Limit ist nur eine Notbremse, falls die normale Abschaltung über `cut_facto
 ## Web-UI-Anzeige (`>W`)
 
 Zeigt live **Status**, **Leistung (15s Mittel)**, **Spitzenleistung**, **Abschaltleistung**, **Geladen (Wh)** und **Nachlaufzeit**.
+
+---
+
+## Changelog
+
+* **`v2.5`** – Kritischer Bugfix beim Zurücksetzen des 15-s-Gleitmittel-Filters (`p_f=0` statt `p_f[i]=0`, damit auch die interne Summe `maccu` geleert wird, plus `p=p_f[-2]` gegen Float-Drift); `PulseTime1 28900` (8-h-Notabschaltung) ergänzt
+* **`v2.4`** – Erstveröffentlichung mit manuellem Taster-Start, relativem Peak-Verfahren und Reboot-Failsafe
 
 ---
 

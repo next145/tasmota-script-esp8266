@@ -3,6 +3,7 @@ res=0
 tmp=0
 c1c=0
 cpwr=0
+rid=0
 str=""
 mstr1=""
 mstr2=""
@@ -60,18 +61,58 @@ break
 dp(0 2)
 cpwr=sml[1]
 c1c=cpwr/230
-mstr1="{\"id\":0,\"a_current\":"+s(c1c)+",\"a_voltage\":230,\"a_act_power\":"+s(0cpwr)+",\"a_aprt_power\":"+s(0cpwr)+",\"a_pf\":1,\"a_freq\":50,"
-mstr1+="\"b_current\":0,\"b_voltage\":230,\"b_act_power\":0,\"b_aprt_power\":0,\"b_pf\":1,\"b_freq\":50,"
-mstr2="\"c_current\":0,\"c_voltage\":230,\"c_act_power\":0,\"c_aprt_power\":0,\"c_pf\":1,\"c_freq\":50,"
-mstr2+="\"total_current\":"+s(c1c)+",\"total_act_power\":"+s(0cpwr)+",\"total_aprt_power\":"+s(0cpwr)+"}"
+tmp=abs(cpwr)
+mstr1="{\"id\":0,\"a_current\":"+s(c1c)+",\"a_voltage\":230,\"a_act_power\":"+s(1cpwr)+",\"a_aprt_power\":"+s(1tmp)+",\"a_pf\":1,\"a_freq\":50,"
+mstr1+="\"b_current\":0,\"b_voltage\":230,\"b_act_power\":0.0,\"b_aprt_power\":0.0,\"b_pf\":1,\"b_freq\":50,"
+mstr2="\"c_current\":0,\"c_voltage\":230,\"c_act_power\":0.0,\"c_aprt_power\":0.0,\"c_pf\":1,\"c_freq\":50,"
+mstr2+="\"total_current\":"+s(c1c)+",\"total_act_power\":"+s(1cpwr)+",\"total_aprt_power\":"+s(1tmp)+"}"
 #getshellystat
 dp(0 2)
 cpwr=sml[1]
-mstr1="{\"em:0\":{\"id\":0,\"a_act_power\":"+s(0cpwr)+",\"b_act_power\":0,\"c_act_power\":0,\"total_act_power\":"+s(0cpwr)+"},"
+mstr1="{\"em:0\":{\"id\":0,\"a_act_power\":"+s(1cpwr)+",\"b_act_power\":0.0,\"c_act_power\":0.0,\"total_act_power\":"+s(1cpwr)+"},"
 mstr2="\"emdata:0\":{\"id\":0,\"a_total_act_energy\":"+s(sml[2]*1000)+",\"a_total_act_ret_energy\":"+s(sml[3]*1000)+",\"b_total_act_energy\":0,\"b_total_act_ret_energy\":0,\"c_total_act_energy\":0,\"c_total_act_ret_energy\":0,"
 mstr3="\"total_act\":"+s(sml[2]*1000)+",\"total_act_ret\":"+s(sml[3]*1000)+"}}"
 #header
 header="HTTP/1.1 200 OK\r\nServer: ShellyHTTP/1.0.0\r\nContent-Type: application/json\r\nContent-Length: "+s(0tmp)+"\r\nConnection: close\r\n\r\n"
+>F
+if (once==0) {
+break
+}
+str=udp(1)
+if (str=="") {
+break
+}
+if (smlok==0) {
+ct=30
+cli=2
+break
+}
+rid=0
+res=ins(str "\"id\":")
+if (res>=0 and res<235) {
+header=sb(str res+5 8)
+rid=header
+}
+res=ins(str "EM.GetStatus")
+if (res>=0) {
+=#getstat
+header="{\"id\":"+s(0rid)+",\"src\":\"shellypro3em-"+maca+"\",\"result\":"
+mstr2+="}"
+udp(2 header mstr1 mstr2)
+ct=30
+cli=2
+break
+}
+res=ins(str "Shelly.GetStatus")
+if (res>=0) {
+=#getshellystat
+header="{\"id\":"+s(0rid)+",\"src\":\"shellypro3em-"+maca+"\",\"result\":"+mstr1
+mstr3+="}"
+udp(2 header mstr2 mstr3)
+ct=30
+cli=2
+break
+}
 >S
 if ((wifis==0) or (upsecs<15)) {
 break
@@ -88,54 +129,16 @@ once=1
 if (ct==0) {
 cli=1
 }
-if (smlok==0) {
 if (smlv[1]>0) {
+res=smlv[0]
+sw=10
 smlok=1
-res=smlv[0]
-sw=10
 }
-} else {
 if (sw==0) {
-if (smlv[1]>0) {
-res=smlv[0]
-sw=10
-} else {
 smlok=0
 }
-}
-}
-str=udp(1)
-if (smlok==0) {
-if (str!="") {
-ct=30
-cli=2
-}
-break
-}
-if (str!="") {
-res=ins(str "EM.GetStatus")
-if (res>=0) {
-=#getstat
-header="{\"id\":0,\"src\":\"shellypro3em-"+maca+"\",\"result\":"
-mstr2+="}"
-udp(2 header mstr1 mstr2)
-ct=30
-cli=2
-break
-}
-res=ins(str "Shelly.GetStatus")
-if (res>=0) {
-=#getshellystat
-header="{\"id\":0,\"src\":\"shellypro3em-"+maca+"\",\"result\":"+mstr1
-mstr3+="}"
-udp(2 header mstr2 mstr3)
-ct=30
-cli=2
-break
-}
-}
 >W
-$<small>Shelly-Emu v1.6 | SML:%0smlok% | Client:%is[cli]% (%0slen%/4096)</small>
+$<small>Shelly-Emu v1.7 | SML:%0smlok% | Client:%is[cli]% (%0slen%/4096)</small>
 >M 1
 +1,3,s,0,9600,DTZ541,1
 1,77070100100700ff@1,Leistung,W,curr_w,0

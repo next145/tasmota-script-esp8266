@@ -1,8 +1,8 @@
-# Marstek CT002 Emulator (`V1.3b`)
+# Marstek CT002 Emulator (`V1.4`)
 
 Schlanker **Marstek CT002 Smart-Meter-Emulator** als Tasmota-Skript für **ESP8266-1M** IR-Leseköpfe (getestet auf **Hichi V1** am **Holley DTZ541**).
 
-* **Datei:** [`ct002_emu_v1.3b.tas`](ct002_emu_v1.3b.tas)
+* **Datei:** [`ct002_emu_v1.4.tas`](ct002_emu_v1.4.tas)
 * **Diskussion / Erfahrungen & Einrichtung:** [ottelo9/tasmota-sml-script – Discussion #79](https://github.com/ottelo9/tasmota-sml-script/discussions/79)
 
 ---
@@ -16,7 +16,7 @@ Schlanker **Marstek CT002 Smart-Meter-Emulator** als Tasmota-Skript für **ESP82
 ### Einmalige Registrierung im Marstek-Konto
 Da der ESP8266 kein Bluetooth für die Einrichtung über die Marstek-App besitzt, erfolgt die einmalige Registrierung direkt über das Tasmota-Image:
 
-1. **Image flashen & Skript aktivieren** (`ct002_emu_v1.3b.tas` einfügen, `>M 1` ggf. an den eigenen Zähler anpassen, speichern und neu starten).
+1. **Image flashen & Skript aktivieren** (`ct002_emu_v1.4.tas` einfügen, `>M 1` ggf. an den eigenen Zähler anpassen, speichern und neu starten).
 2. In der Tasmota-Weboberfläche unter **Tools** auf den Button **„Marstek CT002“** klicken.
 3. Dort einmalig mit **Benutzername und Passwort der Marstek-App** anmelden, um den virtuellen CT002 im eigenen Marstek-Konto zu registrieren.
 4. Danach in der **Marstek-App** beim Speicher in den CT-Einstellungen den registrierten **CT002** als Smart Meter auswählen.
@@ -31,8 +31,8 @@ Weitere Hinweise und Praxiserfahrungen findest du in der **[CT002-Diskussion (#7
 
 * **CT002-Protokoll (`HME-4`):** Emuliert den Marstek CT002 über **UDP Port `12345`** inkl. Framing (`0x01`/`0x02`/`0x03`), Längenprüfung und XOR-Prüfsumme.
 * **Multi-Speicher-Unterstützung:** Verwaltet bis zu **4 Marstek-Speicher** mit automatischem 30-s-Slot-Timeout und Phasenzuordnung (**A / B / C / D / x**).
-* **SML-Wächter (`smlv[1]`):** Sendet erst Antworten, sobald gültige SML-Daten vorliegen, und zählt den Paketindex (`ix`) bei jedem neuen Zähler-Update sauber hoch.
-* **Statusanzeige im Web-UI (`>W`):** Zeigt CT-Typ, CT-MAC, aktive Speicher je Phase (`A/B/C/D/x`), Einzelleistungen der Speicher 1–4 und Skriptgröße.
+* **SML-Wächter mit 15-s-Watchdog (`smlv[1]` + `t:wd`):** Sendet nur Antworten, solange frische SML-Telegramme eintreffen (max. 15 s alt), und stoppt bei Zähler-/Lesekopfausfall statt eingefrorene Werte weiterzusenden. Zählt den Paketindex (`ix`) bei jedem neuen Zähler-Update sauber hoch.
+* **Statusanzeige im Web-UI (`>W`):** Zeigt CT-Typ, CT-MAC, aktive Speicher je Phase (`A/B/C/D/x`), Einzelleistungen der Speicher 1–4, SML-Watchdog-Restzeit (`SML:<sek>s`) und Skriptgröße.
 
 ---
 
@@ -46,6 +46,13 @@ Zähler-Definitionen für andere Modelle findest du in der offiziellen **[Tasmot
 1. `sml[1]` = Aktuelle Gesamtleistung (W)
 2. `sml[2]` = Verbrauch / Bezug (kWh)
 3. `sml[3]` = Einspeisung (kWh)
+
+---
+
+## Changelog
+
+* **`V1.4`** – 15-s-SML-Watchdog (`t:wd`) ergänzt, damit bei Zähler-/Lesekopfausfall keine veralteten Werte endlos weitergesendet werden; unnötige String-Kopie vor der Empfangs-XOR-Schleife entfernt; Watchdog-Anzeige in `>W`
+* **`V1.3b`** – Erstveröffentlichung
 
 ---
 
