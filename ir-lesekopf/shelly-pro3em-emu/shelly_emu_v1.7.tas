@@ -121,7 +121,7 @@ if (sml[2]==0) {
 break
 }
 if (once==0) {
-smlj=1
+smlj=9
 res=mdns("shellypro3em-" "-" "shelly")
 res=udp(0 1010)
 once=1
