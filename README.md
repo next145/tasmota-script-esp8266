@@ -13,7 +13,7 @@ Schlanke, praxisgetestete **Tasmota-Skripte für ESP8266 (1M Flash)** — optimi
 | Bereich | Projekt | Version | Beschreibung |
 | :--- | :--- | :--- | :--- |
 | **IR-Lesekopf** | [`ir-lesekopf/shelly-pro3em-emu`](ir-lesekopf/shelly-pro3em-emu/) | `v1.8` | Minimalistischer **Shelly Pro 3EM Emulator** (UDP + HTTP + SML-Wächter, ohne NTP-Zwang) für Hichi V1 / ESP8266-1M |
-| **IR-Lesekopf** | [`ir-lesekopf/marstek-ct002-emu`](ir-lesekopf/marstek-ct002-emu/) | `V1.4` | **Marstek CT002 Emulator** (UDP Port 12345 / `HME-4`-Protokoll, bis zu 4 Speicher / Phasen A–D) |
+| **IR-Lesekopf** | [`ir-lesekopf/marstek-ct002-emu`](ir-lesekopf/marstek-ct002-emu/) | `V1.5` | **Marstek CT002 Emulator** (UDP Port 12345 / `HME-4`-Protokoll, bis zu 4 Speicher / Phasen A–D) |
 | **Steckdose** | [`steckdose/ebike-ladebegrenzer`](steckdose/ebike-ladebegrenzer/) | `v2.6` | **E-Bike-Akku-Ladebegrenzer** nach dem relativen Peak-Verfahren mit manuellem Taster-Start und Sicherheitsabschaltung |
 
 ---

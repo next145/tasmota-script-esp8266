@@ -1,4 +1,4 @@
->D 180
+>D 140
 cm=""
 rx=""
 r=""
@@ -29,7 +29,7 @@ t:wd=0
 >B
 ->SetOption57 0
 ->sensor53 r
-smlj=9
+smlj=0
 >F
 if smlv[1]>0 {
 gn=gn%65535+1
@@ -41,7 +41,7 @@ break
 }
 rx=udp(1)
 n=sl(rx)
-if (n<12 or n>=179) {
+if (n<12 or n>=139) {
 break
 }
 c=asc(rx)
@@ -56,23 +56,6 @@ break
 }
 r=sb(rx 2 j-2)
 if r!=s(0n) {
-break
-}
-cs=0
-for i 0 (n-3) 1
-cs^=asc(sb(rx i 1))
-next
-r=sb(rx -2 2)
-if sb(r 0 1)==" " {
-if cs>=16 {
-break
-}
-r="0"+sb(r 1 1)
-}
-if (ins("0123456789abcdefABCDEF" sb(r 0 1))<0 or ins("0123456789abcdefABCDEF" sb(r 1 1))<0) {
-break
-}
-if hd(r)!=cs {
 break
 }
 rx=sb(rx j+1 (n-j-4))+"|"
@@ -225,7 +208,7 @@ next
 n=sl(tx)+5
 n=sl(tx)+5+sl(s(0n))
 n=sl(tx)+5+sl(s(0n))
-if n>=179 {
+if n>=139 {
 break
 }
 rx=tc(1)+tc(2)+s(0n)+tx+tc(3)
@@ -236,6 +219,10 @@ next
 rx+=hn(cs)
 udp(2 rx)
 >S
+if (smlj==0 and sml[2]>0) {
+smlj=9
+=>Discover 1
+}
 if wifis==0 {
 up=0
 } else {
@@ -264,7 +251,7 @@ CT Type{m}CT002
 CT MAC{m}%cm%
 Phase A/B/C/D/x{m}%0d[2]%/%0d[3]%/%0d[4]%/%0d[5]%/%0d[1]%
 Battery 1-4 [W]{m}%0d[17]%/%0d[23]%/%0d[29]%/%0d[35]%
-$<small>CT002-Emu V1.4 | SML:%0wd%s (%0slen%/4096)</small>
+$<small>CT002-Emu V1.5 | SML:%0wd%s (%0slen%/4096)</small>
 
 >M 1
 +1,3,s,0,9600,DTZ541,1
