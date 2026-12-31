@@ -1,13 +1,9 @@
 >D
-; v2.5
+; v2.6
 ; Intelligente E-Bike-Ladebegrenzung nach dem relativen Peak-Verfahren
 ; Start ausschliesslich manuell ueber den Hardware-Taster (Button1)
 ; Sofortiger Werte-Reset bei Tastendruck fuer neuen Akku
-;
-; Einmalig in der Tasmota-Konsole ausfuehren:
-; PowerOnState 0
-; SetOption73 1
-; PulseTime1 28900
+; 0 Flash-Schreibvorgaenge je Ladevorgang (ohne svars, mit SetOption0 0)
 ;
 ; === PARAMETER (Hier anpassen) ===
 cut_factor=0.92
@@ -28,10 +24,9 @@ p_raw=0
 p=0
 M:p_f=0 15
 wh=0
-p:aktiv=0
+aktiv=0
 allow=0
 bootcnt=0
-rstop=0
 idle_cnt=0
 i=0
 p_max=0
@@ -43,6 +38,13 @@ wh_load=0
 wh_disp=0
 btn=""
 st="Boot..."
+
+>B
+; Sicherheits- und Flash-Schon-Einstellungen automatisch beim Boot setzen
+->PowerOnState 0
+->SetOption73 1
+->PulseTime1 28900
+->SetOption0 0
 
 >E
 ; Hardware-Taster auswerten (erfordert SetOption73 1)
@@ -81,25 +83,12 @@ p_f=p_raw
 p=p_f[-2]
 wh=enrg[0]
 
-; Erster Tick nach Boot oder Script-Neustart
-if (bootcnt==0) {
-if (aktiv==1) {
-rstop=1
-st="Stop: Reboot"
-=#stop
-} else {
-st="Boot..."
-}
-}
-
 ; Bootzaehler
 if (bootcnt<=boot) {
 bootcnt+=1
 if (bootcnt>boot) {
 if (allow==0) {
-if (rstop==0) {
 st="Warte auf Taster"
-}
 }
 }
 }
@@ -129,7 +118,6 @@ for i 1 15 1
 p_f=0
 next
 p=0
-svars
 }
 st="Stop: Manuell"
 break
@@ -143,7 +131,6 @@ aktiv=1
 idle_cnt=0
 wh_start=wh
 st="Laden (Anlauf)"
-svars
 break
 }
 }
@@ -215,7 +202,6 @@ break
 
 ; === SUBROUTINE: Werte fuer neuen Ladevorgang zuruecksetzen ===
 #reset
-rstop=0
 idle_cnt=0
 wh_load=0
 wh_disp=0
@@ -231,6 +217,7 @@ p=0
 ; === SUBROUTINE: Abschalten, Sperren & Filter leeren ===
 #stop
 allow=0
+aktiv=0
 =>Power1 0
 timer=0
 low_timer=0
@@ -239,10 +226,6 @@ for i 1 15 1
 p_f=0
 next
 p=0
-if (aktiv==1) {
-aktiv=0
-svars
-}
 
 >W
 Status{m}%st%
